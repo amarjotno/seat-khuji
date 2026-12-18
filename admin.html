@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>অ্যাডমিন — Seat Khuji</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#312e81">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234338ca'/%3E%3Cstop offset='1' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 32 32 16l18 16' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 29v17h24V29' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%23fbbf24'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="demoBanner" class="demo-banner hidden">
+  ডেমো মোড — লগইন: demo@demo.com / পাসওয়ার্ড: demo1234 (শুধু ডেমোর জন্য)
+</div>
+
+<header class="top admin-hero">
+  <div class="hero-inner">
+    <div class="brand-row">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M12 31 32 13l20 18" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 28v20h26V28" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="38" r="6" fill="#fbbf24"/><circle cx="32" cy="38" r="2.4" fill="#92400e"/></svg></span>
+      <div class="brand-text">
+        <h1>অ্যাডমিন প্যানেল</h1>
+        <p>Seat Khuji · নওগাঁ বাসা ও মেস</p>
+      </div>
+    </div>
+    <p class="hero-sub" id="adminSub" style="margin-top:16px">পোস্ট অনুমোদন, বদলানো, মুছে ফেলা — সব এখান থেকে</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- লগইন -->
+  <section class="panel login-card" id="loginPanel">
+    <div class="login-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg></div>
+    <h2>লগইন করুন</h2>
+    <p class="hint">শুধু অ্যাডমিন অ্যাকাউন্ট দিয়ে ঢোকা যাবে।</p>
+    <form id="loginForm">
+      <label for="loginEmail">ইমেইল</label>
+      <input type="email" id="loginEmail" autocomplete="username" required>
+      <label for="loginPassword">পাসওয়ার্ড</label>
+      <input type="password" id="loginPassword" autocomplete="current-password" required>
+      <div id="loginMsg"></div>
+      <button type="submit" class="btn btn-block" id="loginBtn">লগইন</button>
+    </form>
+    <p class="hint" style="margin-top:12px"><a href="index.html">← মূল পেজে ফিরুন</a></p>
+  </section>
+
+  <!-- অনুমতি নেই -->
+  <section class="panel login-card hidden" id="deniedPanel">
+    <h2>অনুমতি নেই</h2>
+    <p>এই অ্যাকাউন্ট অ্যাডমিন নয়। অ্যাডমিন ইমেইল দিয়ে লগইন করুন।</p>
+    <button type="button" class="btn ghost btn-block" id="deniedLogout">লগআউট</button>
+  </section>
+
+  <!-- অ্যাডমিন মূল অংশ -->
+  <div id="adminMain" class="hidden">
+    <div class="stats">
+      <div class="stat stat-pending"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div><b id="statPending">০</b><span>অপেক্ষায়</span></div></div>
+      <div class="stat stat-approved"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span><div><b id="statApproved">০</b><span>চালু আছে</span></div></div>
+      <div class="stat stat-rejected"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></span><div><b id="statRejected">০</b><span>বাতিল</span></div></div>
+      <div class="stat stat-total"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><b id="statTotal">০</b><span>মোট পোস্ট</span></div></div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab active" data-tab="pending">অপেক্ষায়</button>
+      <button type="button" class="tab" data-tab="approved">চালু</button>
+      <button type="button" class="tab" data-tab="rejected">বাতিল</button>
+      <button type="button" class="tab" data-tab="all">সব পোস্ট</button>
+      <button type="button" class="tab" data-tab="settings">সেটিংস</button>
+    </div>
+
+    <div id="listTab">
+      <button type="button" class="btn orange btn-block" id="addBtn">+ নিজে নতুন পোস্ট দিন</button>
+      <div id="adminListings"></div>
+      <div id="adminEmpty" class="empty hidden">এখানে কোনো পোস্ট নেই।</div>
+    </div>
+
+    <!-- সেটিংস -->
+    <section class="panel hidden" id="settingsTab">
+      <h2>সাইটের সেটিংস</h2>
+      <form id="settingsForm">
+      <div class="settings-group"><h3>অ্যাপের পরিচিতি</h3>
+        <label for="s-appName">অ্যাপের নাম</label>
+        <input type="text" id="s-appName" maxlength="60" required>
+        <label for="s-contactPhone">আপনার যোগাযোগের নম্বর</label>
+        <input type="tel" id="s-contactPhone" maxlength="14" placeholder="01712345678">
+      </div>
+      <div class="settings-group"><h3>নোটিশ ও এলাকা</h3>
+        <label for="s-notice">নোটিশ (মূল পেজের উপরে দেখাবে, খালি রাখলে দেখাবে না)</label>
+        <textarea id="s-notice" maxlength="300"></textarea>
+        <label for="s-areas">এলাকার তালিকা (প্রতি লাইনে একটি)</label>
+        <textarea id="s-areas"></textarea>
+        <div id="settingsMsg"></div>
+        <button type="submit" class="btn btn-block">সেটিংস সেভ করুন</button>
+      </div>
+      </form>
+
+      <div class="settings-group">
+        <h3>ব্যাকআপ</h3>
+        <p class="hint">সব পোস্ট আর সেটিংস একটা ফাইলে নামিয়ে রাখুন।</p>
+        <button type="button" class="btn teal btn-block" id="backupBtn">ব্যাকআপ ফাইল নামান (JSON)</button>
+      </div>
+
+      <div id="demoTools" class="settings-group hidden">
+        <h3>ডেমো ডেটা</h3>
+        <button type="button" class="btn ghost btn-block" id="clearDemoBtn">ডেমো ডেটা মুছে আবার নমুনা বসান</button>
+      </div>
+    </section>
+
+    <button type="button" class="btn ghost btn-block" id="logoutBtn" style="margin-top:26px">লগআউট</button>
+    <p class="hint" style="text-align:center;margin-top:10px"><a href="index.html">মূল পেজ দেখুন</a></p>
+  </div>
+</div>
+
+<!-- পোস্ট বদলানোর ফর্ম -->
+<div class="modal-back" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="close-row">
+      <h2 id="editTitle">পোস্ট বদলান</h2>
+      <button type="button" class="icon-btn" id="closeEdit" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <form id="editForm" novalidate>
+      <fieldset class="group"><legend>পোস্টের তথ্য</legend>
+      <label for="e-title">শিরোনাম *</label>
+      <input type="text" id="e-title" maxlength="80" required>
+      <label for="e-category">ধরন *</label>
+      <select id="e-category">
+        <option value="family">ফ্যামিলি বাসা</option>
+        <option value="bachelor">ব্যাচেলর বাসা</option>
+        <option value="mess_boys">ছেলেদের মেস/হোস্টেল সিট</option>
+        <option value="mess_girls">মেয়েদের মেস/হোস্টেল সিট</option>
+      </select>
+      <div class="row2">
+        <div>
+          <label for="e-area">এলাকা *</label>
+          <input type="text" id="e-area" maxlength="40" required>
+        </div>
+        <div>
+          <label for="e-rent">মাসিক ভাড়া (টাকা) *</label>
+          <input type="number" id="e-rent" min="1" max="1000000" inputmode="numeric" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="e-rooms" id="eRoomsLabel">রুম সংখ্যা *</label>
+          <input type="number" id="e-rooms" min="1" max="50" inputmode="numeric" required>
+        </div>
+        <div id="eFoodCostWrap">
+          <label for="e-foodCost">খাবারের খরচ (টাকা/মাস)</label>
+          <input type="number" id="e-foodCost" min="0" max="100000" inputmode="numeric">
+        </div>
+      </div>
+      <label for="e-address">ঠিকানা (মেয়েদের হোস্টেলেরটা সবার সামনে দেখায় না)</label>
+      <input type="text" id="e-address" maxlength="160">
+      </fieldset>
+      <fieldset class="group"><legend>সুবিধা ও বিবরণ</legend>
+      <label>সুবিধা</label>
+      <div class="checks" id="eFacilityChecks"></div>
+      <label for="e-description">বিবরণ</label>
+      <textarea id="e-description" maxlength="1000"></textarea>
+      </fieldset>
+      <fieldset class="group"><legend>যোগাযোগ, ছবি ও অবস্থা</legend>
+      <div class="row2">
+        <div>
+          <label for="e-contactName">যোগাযোগের নাম *</label>
+          <input type="text" id="e-contactName" maxlength="60" required>
+        </div>
+        <div>
+          <label for="e-phone">মোবাইল নম্বর *</label>
+          <input type="tel" id="e-phone" maxlength="14" required>
+        </div>
+      </div>
+      <label for="e-photo">ছবি বদলান (না দিলে আগেরটাই থাকবে)</label>
+      <input type="file" id="e-photo" accept="image/*">
+      <div class="photo-preview hidden" id="ePhotoPreview"><img alt="পোস্টের ছবি"></div>
+      <label class="check" style="margin-top:12px">
+        <input type="checkbox" id="e-removePhoto"> ছবি মুছে ফেলুন
+      </label>
+
+      <label for="e-status">অবস্থা</label>
+      <select id="e-status">
+        <option value="pending">অপেক্ষায় (সবার সামনে নেই)</option>
+        <option value="approved">চালু (সবার সামনে আছে)</option>
+        <option value="rejected">বাতিল</option>
+      </select>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="e-featured"> ★ বিশেষ পোস্ট (আগে দেখাবে)</label>
+        <label class="check"><input type="checkbox" id="e-hidden"> লুকানো / সিট ভরে গেছে</label>
+      </div>
+
+      </fieldset>
+      <div id="editMsg"></div>
+      <button type="submit" class="btn btn-block" id="editSaveBtn">সেভ করুন</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="validate.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var V = window.NBMValidate, NBM = window.NBM, store = NBM.store;
+  var esc = NBM.esc;
+
+  var state = { user: null, listings: [], settings: null, tab: "pending",
+                editingId: null, editPhotoData: null };
+
+  if (NBM.isDemo) {
+    document.getElementById("demoBanner").classList.remove("hidden");
+    document.getElementById("demoTools").classList.remove("hidden");
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, yes) { $(id).classList.toggle("hidden", !yes); }
+  function msg(id, type, text) {
+    $(id).innerHTML = text ? '<div class="msg ' + type + '">' + esc(text) + "</div>" : "";
+  }
+
+  // ---------- সুবিধার চেকবক্স (edit ফর্ম) ----------
+  V.FACILITY_KEYS.forEach(function (k) {
+    var lab = document.createElement("label");
+    lab.className = "check";
+    lab.innerHTML = '<input type="checkbox" id="efac-' + k + '"> ' + esc(V.FACILITY_LABELS[k]);
+    $("eFacilityChecks").appendChild(lab);
+  });
+
+  // ---------- লগইন অবস্থা ----------
+  function handleAuth(user) {
+    state.user = user;
+    if (!user) {
+      show("loginPanel", true); show("deniedPanel", false); show("adminMain", false);
+      return;
+    }
+    store.isAdmin(user).then(function (ok) {
+      show("loginPanel", false);
+      show("deniedPanel", !ok);
+      show("adminMain", ok);
+      if (ok) {
+        $("adminSub").textContent = "লগইন: " + user.email;
+        refresh();
+      }
+    });
+  }
+  store.onAuth(handleAuth);
+
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = $("loginBtn");
+    btn.disabled = true; btn.textContent = "লগইন হচ্ছে…";
+    store.login($("loginEmail").value, $("loginPassword").value)
+      .then(function (user) { msg("loginMsg", "", ""); handleAuth(user); })
+      .catch(function (err) { msg("loginMsg", "error", err.message); })
+      .finally(function () { btn.disabled = false; btn.textContent = "লগইন"; });
+  });
+  function doLogout() { store.logout().then(function () { location.reload(); }); }
+  $("logoutBtn").addEventListener("click", doLogout);
+  $("deniedLogout").addEventListener("click", doLogout);
+
+  // ---------- ডেটা ----------
+  function refresh() {
+    return Promise.all([store.listAll(), store.getSettings()]).then(function (r) {
+      state.listings = r[0];
+      state.settings = r[1];
+      renderStats();
+      renderList();
+      fillSettings();
+    }).catch(function () {
+      $("adminListings").innerHTML = '<div class="empty">ডেটা লোড করা যায়নি।</div>';
+    });
+  }
+
+  function renderStats() {
+    var c = { pending: 0, approved: 0, rejected: 0 };
+    state.listings.forEach(function (l) { if (c[l.status] !== undefined) c[l.status]++; });
+    $("statPending").textContent = NBM.bnNum(c.pending);
+    $("statApproved").textContent = NBM.bnNum(c.approved);
+    $("statRejected").textContent = NBM.bnNum(c.rejected);
+    $("statTotal").textContent = NBM.bnNum(state.listings.length);
+  }
+
+  var STATUS_LABELS = { pending: "অপেক্ষায়", approved: "চালু", rejected: "বাতিল" };
+
+  function adminCard(l) {
+    var mess = V.isMess(l.category);
+    var photo = NBM.safePhoto(l.photo);
+    var html = '<article class="card">';
+    if (photo) {
+      html += '<div class="card-media"><img class="photo" src="' + photo + '" alt="" loading="lazy">' +
+        '<div class="media-badges"><span class="badge status-' + esc(l.status) + '">' +
+        esc(STATUS_LABELS[l.status] || l.status) + '</span></div>' +
+        '<div class="price-badge">৳' + NBM.bnMoney(l.rent) + ' <small>/ মাস</small></div></div>';
+    }
+    html += '<div class="body">';
+    html += "<h3>" + esc(l.title) + "</h3>";
+    html += '<div class="badges">' +
+      '<span class="badge cat-' + esc(l.category) + '">' + esc(V.CATEGORY_LABELS[l.category] || l.category) + "</span>" +
+      '<span class="badge status-' + esc(l.status) + '">' + esc(STATUS_LABELS[l.status] || l.status) + "</span>";
+    if (l.featured) html += '<span class="badge featured">★ বিশেষ</span>';
+    if (l.hidden) html += '<span class="badge status-rejected">লুকানো / সিট ভরা</span>';
+    html += "</div>";
+    html += '<div class="rent">৳' + NBM.bnMoney(l.rent) + " <small>/ মাস</small></div>";
+    html += '<div class="meta">এলাকা: ' + esc(l.area) +
+      (l.address ? " — ঠিকানা: " + esc(l.address) : "") + "</div>";
+    html += '<div class="meta">' + (mess ? "সিট: " : "রুম: ") + NBM.bnNum(l.rooms) +
+      (mess && l.foodCost > 0 ? " · খাবার: ৳" + NBM.bnMoney(l.foodCost) : "") + "</div>";
+    if (l.description) html += '<p class="desc">' + esc(l.description) + "</p>";
+    html += '<div class="meta" style="margin-top:6px">যোগাযোগ: ' + esc(l.contactName) +
+      " (" + NBM.bnNum(l.phone) + ")</div>";
+
+    html += '<div class="admin-actions">';
+    if (l.status !== "approved")
+      html += '<button type="button" class="btn small" data-act="approve" data-id="' + esc(l.id) + '">✓ অনুমোদন দিন</button>';
+    if (l.status !== "rejected")
+      html += '<button type="button" class="btn small ghost" data-act="reject" data-id="' + esc(l.id) + '">বাতিল করুন</button>';
+    html += '<button type="button" class="btn small teal" data-act="edit" data-id="' + esc(l.id) + '">বদলান</button>';
+    html += '<button type="button" class="btn small ghost" data-act="featured" data-id="' + esc(l.id) + '">' +
+      (l.featured ? "★ বিশেষ বাদ দিন" : "★ বিশেষ করুন") + "</button>";
+    html += '<button type="button" class="btn small ghost" data-act="hidden" data-id="' + esc(l.id) + '">' +
+      (l.hidden ? "আবার দেখান" : "লুকান / সিট ভরা") + "</button>";
+    html += '<button type="button" class="btn small red" data-act="delete" data-id="' + esc(l.id) + '">মুছে ফেলুন</button>';
+    html += "</div></div></article>";
+    return html;
+  }
+
+  function renderList() {
+    var list = state.listings.filter(function (l) {
+      return state.tab === "all" || l.status === state.tab;
+    }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    $("adminListings").innerHTML = list.map(adminCard).join("");
+    show("adminEmpty", list.length === 0);
+  }
+
+  $("tabs").addEventListener("click", function (e) {
+    var btn = e.target.closest(".tab");
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    Array.prototype.forEach.call(this.children, function (t) {
+      t.classList.toggle("active", t === btn);
+    });
+    var isSettings = state.tab === "settings";
+    show("settingsTab", isSettings);
+    show("listTab", !isSettings);
+    if (!isSettings) renderList();
+  });
+
+  // ---------- কার্ডের বাটন ----------
+  function findListing(id) {
+    return state.listings.find(function (l) { return l.id === id; });
+  }
+  function saveAndRefresh(id, value) {
+    return store.save(id, value).then(refresh).catch(function () {
+      alert("সেভ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");
+    });
+  }
+  function plainValue(l, changes) {
+    var v = {
+      title: l.title, category: l.category, area: l.area, address: l.address || "",
+      rent: l.rent, rooms: l.rooms, foodCost: l.foodCost || 0,
+      description: l.description || "", contactName: l.contactName, phone: l.phone,
+      facilities: l.facilities || {}, photo: l.photo || "",
+      status: l.status, featured: !!l.featured, hidden: !!l.hidden
+    };
+    return Object.assign(v, changes || {});
+  }
+
+  $("adminListings").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var l = findListing(btn.dataset.id);
+    if (!l) return;
+    var act = btn.dataset.act;
+    if (act === "approve") saveAndRefresh(l.id, plainValue(l, { status: "approved" }));
+    else if (act === "reject") {
+      if (confirm("এই পোস্ট বাতিল করবেন?\n" + l.title))
+        saveAndRefresh(l.id, plainValue(l, { status: "rejected" }));
+    }
+    else if (act === "featured") saveAndRefresh(l.id, plainValue(l, { featured: !l.featured }));
+    else if (act === "hidden") saveAndRefresh(l.id, plainValue(l, { hidden: !l.hidden }));
+    else if (act === "delete") {
+      if (confirm("সত্যিই মুছে ফেলবেন? এটা আর ফেরত আসবে না।\n" + l.title)) {
+        store.remove(l.id).then(refresh).catch(function () { alert("মুছতে পারা যায়নি।"); });
+      }
+    }
+    else if (act === "edit") openEdit(l);
+  });
+
+  // ---------- পোস্ট বদলানো / নতুন পোস্ট ----------
+  var modal = $("editModal");
+  function syncEditCategory() {
+    var mess = V.isMess($("e-category").value);
+    $("eRoomsLabel").textContent = mess ? "খালি সিট সংখ্যা *" : "রুম সংখ্যা *";
+    show("eFoodCostWrap", mess);
+  }
+  $("e-category").addEventListener("change", syncEditCategory);
+
+  function openEdit(l) {
+    state.editingId = l ? l.id : null;
+    state.editPhotoData = null;
+    $("editTitle").textContent = l ? "পোস্ট বদলান" : "নতুন পোস্ট দিন";
+    $("e-title").value = l ? l.title : "";
+    $("e-category").value = l ? l.category : "family";
+    $("e-area").value = l ? l.area : "";
+    $("e-rent").value = l ? l.rent : "";
+    $("e-rooms").value = l ? l.rooms : "";
+    $("e-foodCost").value = l ? (l.foodCost || 0) : 0;
+    $("e-address").value = l ? (l.address || "") : "";
+    $("e-description").value = l ? (l.description || "") : "";
+    $("e-contactName").value = l ? l.contactName : "";
+    $("e-phone").value = l ? l.phone : "";
+    $("e-status").value = l ? l.status : "approved";
+    $("e-featured").checked = l ? !!l.featured : false;
+    $("e-hidden").checked = l ? !!l.hidden : false;
+    $("e-removePhoto").checked = false;
+    $("e-photo").value = "";
+    V.FACILITY_KEYS.forEach(function (k) {
+      $("efac-" + k).checked = !!(l && l.facilities && l.facilities[k]);
+    });
+    var preview = $("ePhotoPreview");
+    var photo = l ? NBM.safePhoto(l.photo) : "";
+    if (photo) { preview.querySelector("img").src = photo; preview.classList.remove("hidden"); }
+    else preview.classList.add("hidden");
+    msg("editMsg", "", "");
+    syncEditCategory();
+    modal.classList.add("open");
+  }
+  $("addBtn").addEventListener("click", function () { openEdit(null); });
+  $("closeEdit").addEventListener("click", function () { modal.classList.remove("open"); });
+  modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("open"); });
+
+  $("e-photo").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    if (!file) { state.editPhotoData = null; return; }
+    NBM.compressPhoto(file).then(function (dataUrl) {
+      state.editPhotoData = dataUrl;
+      var preview = $("ePhotoPreview");
+      preview.querySelector("img").src = dataUrl;
+      preview.classList.remove("hidden");
+    }).catch(function (err) { msg("editMsg", "error", err.message); });
+  });
+
+  $("editForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var existing = state.editingId ? findListing(state.editingId) : null;
+    var photo = "";
+    if ($("e-removePhoto").checked) photo = "";
+    else if (state.editPhotoData) photo = state.editPhotoData;
+    else if (existing && existing.photo && existing.photo.indexOf("data:image/jpeg") === 0) photo = existing.photo;
+    else if (existing && NBM.isDemo) photo = existing.photo || ""; // ডেমো নমুনা ছবি রাখা
+
+    var facilities = {};
+    V.FACILITY_KEYS.forEach(function (k) { facilities[k] = $("efac-" + k).checked; });
+    var result = V.validateListing({
+      title: $("e-title").value,
+      category: $("e-category").value,
+      area: $("e-area").value,
+      address: $("e-address").value,
+      rent: $("e-rent").value,
+      rooms: $("e-rooms").value,
+      foodCost: $("e-foodCost").value,
+      description: $("e-description").value,
+      contactName: $("e-contactName").value,
+      phone: $("e-phone").value,
+      facilities: facilities,
+      photo: photo.indexOf("data:image/jpeg") === 0 ? photo : "",
+      status: $("e-status").value,
+      featured: $("e-featured").checked,
+      hidden: $("e-hidden").checked
+    }, { admin: true });
+    if (!result.ok) { msg("editMsg", "error", result.errors.join(" ")); return; }
+    if (NBM.isDemo && photo.indexOf("data:image/svg") === 0) result.value.photo = photo;
+
+    var btn = $("editSaveBtn");
+    btn.disabled = true; btn.textContent = "সেভ হচ্ছে…";
+    store.save(state.editingId, result.value).then(function () {
+      modal.classList.remove("open");
+      return refresh();
+    }).catch(function () {
+      msg("editMsg", "error", "সেভ করা যায়নি। আবার চেষ্টা করুন।");
+    }).finally(function () {
+      btn.disabled = false; btn.textContent = "সেভ করুন";
+    });
+  });
+
+  // ---------- সেটিংস ----------
+  function fillSettings() {
+    if (!state.settings) return;
+    $("s-appName").value = state.settings.appName || "";
+    $("s-contactPhone").value = state.settings.contactPhone || "";
+    $("s-notice").value = state.settings.notice || "";
+    $("s-areas").value = (state.settings.areas || []).join("\n");
+  }
+  $("settingsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var result = V.validateSettings({
+      appName: $("s-appName").value,
+      contactPhone: $("s-contactPhone").value,
+      notice: $("s-notice").value,
+      areas: $("s-areas").value.split("\n")
+    });
+    if (!result.ok) { msg("settingsMsg", "error", result.errors.join(" ")); return; }
+    store.saveSettings(result.value).then(function () {
+      state.settings = result.value;
+      msg("settingsMsg", "success", "সেটিংস সেভ হয়েছে। মূল পেজে এখনই দেখাবে।");
+    }).catch(function () { msg("settingsMsg", "error", "সেভ করা যায়নি।"); });
+  });
+
+  // ---------- ব্যাকআপ ----------
+  $("backupBtn").addEventListener("click", function () {
+    var data = {
+      exportedAt: new Date().toISOString(),
+      settings: state.settings,
+      listings: state.listings
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "naogaon-basa-mess-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  $("clearDemoBtn").addEventListener("click", function () {
+    if (!confirm("ডেমো ডেটা মুছে আবার নমুনা পোস্ট বসাবেন?")) return;
+    store.clearDemo().then(refresh);
+  });
+})();
+</script>
+</body>
+</html>

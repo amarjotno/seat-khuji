@@ -1,0 +1,128 @@
+rules_version = '2';
+
+// ============================================================
+//  নওগাঁ বাসা ও মেস — Firestore নিরাপত্তা নিয়ম
+// ------------------------------------------------------------
+//  মূল কথা:
+//  * সবার সামনে শুধু অনুমোদিত (approved) ও না-লুকানো পোস্ট
+//  * সাধারণ মানুষ শুধু নতুন পোস্ট পাঠাতে পারে, তাও pending অবস্থায়,
+//    কঠোর যাচাইয়ের পর। বদলানো/মোছা একদম বন্ধ।
+//  * শুধু admins/{uid} তালিকায় থাকা অ্যাকাউন্টই অ্যাডমিন
+//  * বাকি সবকিছু বন্ধ (default deny)
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isMess(cat) {
+      return cat == 'mess_boys' || cat == 'mess_girls';
+    }
+
+    function validFacilities(f, cat) {
+      return f is map
+        && f.keys().hasOnly(['gas', 'pani', 'wifi', 'attachedBath', 'food'])
+        && f.keys().hasAll(['gas', 'pani', 'wifi', 'attachedBath', 'food'])
+        && f.gas is bool && f.pani is bool && f.wifi is bool
+        && f.attachedBath is bool && f.food is bool
+        && (isMess(cat) || f.food == false);
+    }
+
+    function validListing(d) {
+      return d.keys().hasOnly([
+          'title', 'category', 'area', 'address', 'rent', 'rooms', 'foodCost',
+          'description', 'contactName', 'phone', 'facilities', 'photo',
+          'status', 'featured', 'hidden', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasAll([
+          'title', 'category', 'area', 'address', 'rent', 'rooms', 'foodCost',
+          'description', 'contactName', 'phone', 'facilities', 'photo',
+          'status', 'featured', 'hidden', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 80
+        && d.category in ['family', 'bachelor', 'mess_boys', 'mess_girls']
+        && d.area is string && d.area.size() >= 1 && d.area.size() <= 40
+        && d.address is string && d.address.size() <= 160
+        && d.rent is int && d.rent >= 1 && d.rent <= 1000000
+        && d.rooms is int && d.rooms >= 1 && d.rooms <= 50
+        && d.foodCost is int && d.foodCost >= 0 && d.foodCost <= 100000
+        && (isMess(d.category) || d.foodCost == 0)
+        && d.description is string && d.description.size() <= 1000
+        && d.contactName is string && d.contactName.size() >= 1 && d.contactName.size() <= 60
+        && d.phone is string && d.phone.matches('^01[3-9][0-9]{8}$')
+        && validFacilities(d.facilities, d.category)
+        && d.photo is string && d.photo.size() <= 180000
+        && (d.photo == '' || d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+        && d.status in ['pending', 'approved', 'rejected']
+        && d.featured is bool
+        && d.hidden is bool
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function validSettings(d) {
+      return d.keys().hasOnly(['appName', 'contactPhone', 'notice', 'areas'])
+        && d.keys().hasAll(['appName', 'contactPhone', 'notice', 'areas'])
+        && d.appName is string && d.appName.size() >= 1 && d.appName.size() <= 60
+        && d.contactPhone is string
+        && (d.contactPhone == '' || d.contactPhone.matches('^01[3-9][0-9]{8}$'))
+        && d.notice is string && d.notice.size() <= 300
+        && d.areas is list && d.areas.size() <= 30;
+    }
+
+    // ---------- পোস্ট ----------
+    match /listings/{listingId} {
+      // সবার জন্য: শুধু অনুমোদিত ও না-লুকানো পোস্ট পড়া যাবে
+      allow get, list: if isAdmin()
+        || (resource.data.status == 'approved' && resource.data.hidden == false);
+
+      // সাধারণ মানুষের পোস্ট: শুধু pending, featured/hidden ছাড়া, পুরো যাচাইসহ
+      allow create: if validListing(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            request.resource.data.status == 'pending'
+            && request.resource.data.featured == false
+            && request.resource.data.hidden == false
+          )
+        );
+
+      // বদলানো শুধু অ্যাডমিনের; তৈরির সময় বদলানো যাবে না
+      allow update: if isAdmin()
+        && validListing(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      // মোছা শুধু অ্যাডমিনের
+      allow delete: if isAdmin();
+    }
+
+    // ---------- সাইটের সেটিংস ----------
+    match /settings/{docId} {
+      allow get: if docId == 'site';
+      allow list: if false;
+      allow create, update: if isAdmin() && docId == 'site'
+        && validSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------- অ্যাডমিন তালিকা ----------
+    // নিজের ডকুমেন্ট আছে কিনা শুধু নিজেই দেখতে পারবে।
+    // এখানে লেখা যাবে না — অ্যাডমিন যোগ করতে হবে Firebase Console থেকে।
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // ---------- বাকি সব বন্ধ ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

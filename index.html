@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#312e81">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234338ca'/%3E%3Cstop offset='1' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 32 32 16l18 16' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 29v17h24V29' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%23fbbf24'/%3E%3C/svg%3E">
+<title>Seat Khuji — নওগাঁ বাসা ও মেস/হোস্টেল সিট</title>
+<meta name="description" content="নওগাঁয় ফ্যামিলি বাসা, ব্যাচেলর বাসা আর ছাত্রছাত্রীদের মেস/হোস্টেল সিট খুঁজুন।">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="demoBanner" class="demo-banner hidden">
+  ডেমো মোড চলছে — এগুলো নমুনা পোস্ট, ডেটা শুধু এই ব্রাউজারেই আছে।
+</div>
+
+<header class="top" id="top">
+  <div class="hero-inner">
+    <div class="brand-row">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M12 31 32 13l20 18" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 28v20h26V28" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="38" r="6" fill="#fbbf24"/><circle cx="32" cy="38" r="2.4" fill="#92400e"/></svg></span>
+      <div class="brand-text">
+        <h1 id="appName">Seat Khuji</h1>
+        <p>নওগাঁ বাসা ও মেস</p>
+      </div>
+    </div>
+    <p class="hero-headline">নওগাঁয় <span class="hl">বাসা ও সিট</span> খুঁজুন সহজে</p>
+    <p class="hero-sub">ফ্যামিলি বাসা, ব্যাচেলর বাসা আর ছাত্রছাত্রীদের মেস/হোস্টেল সিট — এক জায়গায়।</p>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <label class="sr-only" for="searchText">লিখে খুঁজুন</label>
+      <input type="search" id="searchText" placeholder="এলাকা, Wi-Fi, খাবার লিখে খুঁজুন" maxlength="80">
+    </div>
+    <div class="hero-pills">
+      <span class="hero-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg> অনুমোদনের পর পোস্ট</span>
+      <span class="hero-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg> মেয়েদের ঠিকানা গোপন</span>
+      <span class="hero-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> শুধু নওগাঁ</span>
+    </div>
+    <div id="notice" class="notice hidden"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- খোঁজা ও ফিল্টার -->
+  <section class="panel filter-panel" aria-label="খুঁজুন">
+    <div class="panel-head"><h2>কী খুঁজছেন?</h2><span class="panel-hint">একটা বেছে নিন</span></div>
+    <div class="chips" id="catChips">
+      <button type="button" class="chip active" data-cat=""><span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>সব পোস্ট</button>
+      <button type="button" class="chip cat-family" data-cat="family"><span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg></span>ফ্যামিলি বাসা</button>
+      <button type="button" class="chip cat-bachelor" data-cat="bachelor"><span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14.5 8.5l2.5 2.5"/></svg></span>ব্যাচেলর বাসা</button>
+      <button type="button" class="chip cat-mess_boys" data-cat="mess_boys"><span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 18h18M3 21v-3M21 21v-3"/><circle cx="7.5" cy="11.5" r="1.6"/></svg></span>ছেলেদের মেস সিট</button>
+      <button type="button" class="chip cat-mess_girls" data-cat="mess_girls"><span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.5 15v-3.5a1.5 1.5 0 0 1 3 0V13h4v2"/></svg></span>মেয়েদের মেস সিট</button>
+    </div>
+    <div class="filters-grid">
+      <div>
+        <label for="areaFilter">এলাকা</label>
+        <select id="areaFilter"><option value="">সব এলাকা</option></select>
+      </div>
+      <div>
+        <label for="rentFilter">সর্বোচ্চ ভাড়া</label>
+        <select id="rentFilter">
+          <option value="">যেকোনো ভাড়া</option>
+          <option value="2000">২,০০০ টাকার মধ্যে</option>
+          <option value="3000">৩,০০০ টাকার মধ্যে</option>
+          <option value="5000">৫,০০০ টাকার মধ্যে</option>
+          <option value="8000">৮,০০০ টাকার মধ্যে</option>
+          <option value="12000">১২,০০০ টাকার মধ্যে</option>
+          <option value="20000">২০,০০০ টাকার মধ্যে</option>
+        </select>
+      </div>
+      <div>
+        <label for="roomsFilter">কমপক্ষে রুম/সিট</label>
+        <select id="roomsFilter">
+          <option value="">যেকোনো</option>
+          <option value="1">১+</option>
+          <option value="2">২+</option>
+          <option value="3">৩+</option>
+          <option value="4">৪+</option>
+        </select>
+      </div>
+      <div>
+        <label for="sortFilter">সাজানো</label>
+        <select id="sortFilter">
+          <option value="featured">আগে বিশেষ পোস্ট</option>
+          <option value="new">আগে নতুন</option>
+          <option value="rentAsc">ভাড়া কম থেকে বেশি</option>
+          <option value="rentDesc">ভাড়া বেশি থেকে কম</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <div class="list-head"><h2>পোস্টসমূহ</h2><p class="count-line" id="countLine"></p></div>
+  <main id="listings" aria-live="polite"></main>
+  <div id="emptyBox" class="empty hidden">এই খোঁজে কিছু পাওয়া যায়নি। ফিল্টার বদলে আবার দেখুন।</div>
+
+  <footer class="site">
+    <p id="footerContact"></p>
+    <p>বাসা/মেসের মালিক? নিচের বাটনে পোস্ট দিন। অনুমোদনের পর সবার সামনে আসবে।</p>
+    <p><a href="admin.html">অ্যাডমিন লগইন</a></p>
+  </footer>
+</div>
+
+<nav class="bottom-bar" aria-label="নিচের মেনু">
+  <a class="nav-item" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg><span>হোম</span></a>
+  <button type="button" class="btn orange post-fab" id="openSubmit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> পোস্ট দিন</button>
+  <a class="nav-item" href="#listings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg><span>পোস্টসমূহ</span></a>
+</nav>
+
+<!-- পোস্ট দেওয়ার ফর্ম -->
+<div class="modal-back" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+  <div class="modal">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="close-row">
+      <h2 id="submitTitle">বাসা / মেসের পোস্ট দিন</h2>
+      <button type="button" class="icon-btn" id="closeSubmit" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <p class="hint">পোস্ট দেওয়ার পর অ্যাডমিন দেখে অনুমোদন দিলে তবেই সবার সামনে আসবে।</p>
+    <form id="submitForm" novalidate>
+      <fieldset class="group"><legend>পোস্টের তথ্য</legend>
+      <label for="f-title">শিরোনাম *</label>
+      <input type="text" id="f-title" maxlength="80" placeholder="যেমন: কলেজ পাড়ায় ছেলেদের মেসে ২ সিট খালি" required>
+
+      <label for="f-category">ধরন *</label>
+      <select id="f-category" required>
+        <option value="family">ফ্যামিলি বাসা</option>
+        <option value="bachelor">ব্যাচেলর বাসা</option>
+        <option value="mess_boys">ছেলেদের মেস/হোস্টেল সিট</option>
+        <option value="mess_girls">মেয়েদের মেস/হোস্টেল সিট</option>
+      </select>
+
+      <div class="row2">
+        <div>
+          <label for="f-area">এলাকা *</label>
+          <input type="text" id="f-area" maxlength="40" list="areaList" placeholder="যেমন: কলেজ পাড়া" required>
+          <datalist id="areaList"></datalist>
+        </div>
+        <div>
+          <label for="f-rent">মাসিক ভাড়া (টাকা) *</label>
+          <input type="number" id="f-rent" min="1" max="1000000" inputmode="numeric" placeholder="যেমন: 2000" required>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="f-rooms" id="roomsLabel">রুম সংখ্যা *</label>
+          <input type="number" id="f-rooms" min="1" max="50" inputmode="numeric" placeholder="যেমন: 3" required>
+        </div>
+        <div id="foodCostWrap" class="hidden">
+          <label for="f-foodCost">খাবারের খরচ (টাকা/মাস)</label>
+          <input type="number" id="f-foodCost" min="0" max="100000" inputmode="numeric" placeholder="খাবার না থাকলে 0">
+        </div>
+      </div>
+
+      <label for="f-address">ঠিকানা</label>
+      <input type="text" id="f-address" maxlength="160" placeholder="রাস্তা/বাড়ির বিবরণ">
+      <p class="hint" id="girlsAddressHint">মেয়েদের মেস/হোস্টেলের ঠিকানা সবার সামনে দেখানো হবে না, শুধু এলাকা দেখাবে।</p>
+      </fieldset>
+
+      <fieldset class="group"><legend>সুবিধা ও বিবরণ</legend>
+      <label>সুবিধা</label>
+      <div class="checks" id="facilityChecks"></div>
+
+      <label for="f-description">বিবরণ</label>
+      <textarea id="f-description" maxlength="1000" placeholder="আর যা জানাতে চান লিখুন"></textarea>
+      </fieldset>
+
+      <fieldset class="group"><legend>যোগাযোগ ও ছবি</legend>
+      <div class="row2">
+        <div>
+          <label for="f-contactName">আপনার নাম *</label>
+          <input type="text" id="f-contactName" maxlength="60" required>
+        </div>
+        <div>
+          <label for="f-phone">মোবাইল নম্বর *</label>
+          <input type="tel" id="f-phone" maxlength="14" inputmode="tel" placeholder="01712345678" required>
+        </div>
+      </div>
+
+      <label for="f-photo">ছবি (১টি)</label>
+      <input type="file" id="f-photo" accept="image/*">
+      <p class="hint">ছবি নিজে থেকে ছোট হয়ে যাবে।</p>
+      <div class="photo-preview hidden" id="photoPreview"><img alt="পোস্টের ছবি"></div>
+      </fieldset>
+
+      <!-- honeypot: মানুষের জন্য নয় -->
+      <div class="hp" aria-hidden="true">
+        <label>ওয়েবসাইট<input type="text" id="f-website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <div id="submitMsg"></div>
+      <button type="submit" class="btn btn-block" id="submitBtn">পোস্ট পাঠান</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="validate.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var V = window.NBMValidate, NBM = window.NBM, store = NBM.store;
+  var esc = NBM.esc;
+
+  var state = { category: "", listings: [], settings: null, photoData: "" };
+
+  if (NBM.isDemo) document.getElementById("demoBanner").classList.remove("hidden");
+
+  // ---------- সুবিধার চেকবক্স ----------
+  var facWrap = document.getElementById("facilityChecks");
+  V.FACILITY_KEYS.forEach(function (k) {
+    var lab = document.createElement("label");
+    lab.className = "check";
+    lab.innerHTML = '<input type="checkbox" id="fac-' + k + '"> ' + esc(V.FACILITY_LABELS[k]);
+    facWrap.appendChild(lab);
+  });
+
+  // ---------- সেটিংস + পোস্ট লোড ----------
+  function loadSettings() {
+    return store.getSettings().then(function (s) {
+      state.settings = s;
+      document.getElementById("appName").textContent = s.appName;
+      document.title = s.appName + " — বাসা ভাড়া ও মেস/হোস্টেল সিট";
+      var notice = document.getElementById("notice");
+      if (s.notice) { notice.textContent = s.notice; notice.classList.remove("hidden"); }
+      else notice.classList.add("hidden");
+      document.getElementById("footerContact").textContent =
+        s.contactPhone ? ("যোগাযোগ: " + NBM.bnNum(s.contactPhone)) : "";
+      var areaSel = document.getElementById("areaFilter");
+      var dl = document.getElementById("areaList");
+      (s.areas || []).forEach(function (a) {
+        var o = document.createElement("option"); o.value = a; o.textContent = a;
+        areaSel.appendChild(o);
+        var d = document.createElement("option"); d.value = a; dl.appendChild(d);
+      });
+    });
+  }
+
+  function loadListings() {
+    document.getElementById("countLine").textContent = "লোড হচ্ছে…";
+    return store.listApproved().then(function (list) {
+      state.listings = list;
+      render();
+    }).catch(function () {
+      document.getElementById("countLine").textContent = "";
+      document.getElementById("listings").innerHTML =
+        '<div class="empty">পোস্ট লোড করা যাচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।</div>';
+    });
+  }
+
+  // ---------- কার্ড ----------
+  // কার্ডের ছোট আইকন (শুধু সাজসজ্জা)
+  var ICON = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 18h18M3 21v-3M21 21v-3"/><circle cx="7.5" cy="11.5" r="1.6"/></svg>',
+    food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 5.5h4"/></svg>',
+    house: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 3h3l1.5 4.5-2 1.8a12.6 12.6 0 0 0 5.6 5.6l1.8-2L21 14.4v3A2.6 2.6 0 0 1 18.2 20 16.8 16.8 0 0 1 4 5.8 2.6 2.6 0 0 1 6.6 3z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>'
+  };
+
+  function cardHtml(l) {
+    var mess = V.isMess(l.category);
+    var photo = NBM.safePhoto(l.photo);
+    var facs = V.FACILITY_KEYS.filter(function (k) {
+      return l.facilities && l.facilities[k] && (k !== "food" || mess);
+    }).map(function (k) {
+      return '<span class="fac">✓ ' + esc(V.FACILITY_LABELS[k]) + "</span>";
+    }).join("");
+    // মেয়েদের হোস্টেলের ঠিকানা কখনোই সবার সামনে নয় — শুধু এলাকা
+    var showAddress = l.category !== "mess_girls" && l.address;
+    var phone = V.cleanPhone(l.phone || "");
+    var tel = V.PHONE_RE.test(phone) ? "+88" + phone : "";
+    var html = '<article class="card">';
+    html += '<div class="card-media">';
+    html += photo
+      ? '<img class="photo" src="' + photo + '" alt="' + esc(l.title) + '" loading="lazy">'
+      : '<div class="no-photo cat-' + esc(l.category) + '">' + ICON.house + "<span>ছবি নেই</span></div>";
+    html += '<div class="media-badges"><span class="badge cat-' + esc(l.category) + '">' +
+      esc(V.CATEGORY_LABELS[l.category] || l.category) + "</span>";
+    if (l.featured) html += '<span class="badge featured">★ বিশেষ পোস্ট</span>';
+    html += "</div>";
+    html += '<div class="price-badge">৳' + NBM.bnMoney(l.rent) + " <small>/ মাস" +
+      (mess ? " · প্রতি সিট" : "") + "</small></div>";
+    html += "</div>";
+    html += '<div class="body">';
+    html += "<h3>" + esc(l.title) + "</h3>";
+    html += '<div class="meta">' + ICON.pin + "<span><b>" + esc(l.area) + "</b>" +
+      (showAddress ? " — " + esc(l.address) : "") + "</span></div>";
+    html += '<div class="meta">' + ICON.bed + "<span>" + (mess ? "খালি সিট: " : "রুম: ") +
+      "<b>" + NBM.bnNum(l.rooms) + "টি</b></span></div>";
+    if (mess && l.foodCost > 0) {
+      html += '<div class="meta">' + ICON.food + "<span>খাবারের খরচ: <b>৳" +
+        NBM.bnMoney(l.foodCost) + " / মাস</b></span></div>";
+    }
+    if (l.description) html += '<p class="desc">' + esc(l.description) + "</p>";
+    if (facs) html += '<div class="facilities">' + facs + "</div>";
+    if (tel) {
+      html += '<div class="actions">' +
+        '<a class="btn call" href="tel:' + tel + '">' + ICON.phone + "কল করুন</a>" +
+        '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/88' + phone +
+        "?text=" + encodeURIComponent("আসসালামু আলাইকুম, আপনার পোস্টটি দেখলাম: " + l.title) +
+        '">' + ICON.wa + "WhatsApp</a></div>";
+      html += '<div class="contact-line"><span class="avatar" aria-hidden="true">' +
+        esc((l.contactName || "?").trim().charAt(0) || "?") + "</span><span><b>" +
+        esc(l.contactName) + "</b><br>" + NBM.bnNum(phone) + "</span></div>";
+    }
+    html += "</div></article>";
+    return html;
+  }
+
+  function render() {
+    var q = document.getElementById("searchText").value.trim().toLowerCase();
+    var area = document.getElementById("areaFilter").value;
+    var maxRent = Number(document.getElementById("rentFilter").value) || 0;
+    var minRooms = Number(document.getElementById("roomsFilter").value) || 0;
+    var sort = document.getElementById("sortFilter").value;
+
+    var list = state.listings.filter(function (l) {
+      if (state.category && l.category !== state.category) return false;
+      if (area && l.area !== area) return false;
+      if (maxRent && l.rent > maxRent) return false;
+      if (minRooms && l.rooms < minRooms) return false;
+      if (q) {
+        var hay = (l.title + " " + l.area + " " + (l.description || "") + " " +
+          (V.CATEGORY_LABELS[l.category] || "")).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    list.sort(function (a, b) {
+      if (sort === "rentAsc") return a.rent - b.rent;
+      if (sort === "rentDesc") return b.rent - a.rent;
+      if (sort === "new") return (b.createdAt || 0) - (a.createdAt || 0);
+      if (!!b.featured !== !!a.featured) return b.featured ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    document.getElementById("countLine").textContent =
+      NBM.bnNum(list.length) + "টি পোস্ট পাওয়া গেছে";
+    document.getElementById("listings").innerHTML = list.map(cardHtml).join("");
+    document.getElementById("emptyBox").classList.toggle("hidden", list.length > 0);
+  }
+
+  ["searchText", "areaFilter", "rentFilter", "roomsFilter", "sortFilter"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", render);
+    document.getElementById(id).addEventListener("change", render);
+  });
+  document.getElementById("catChips").addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    state.category = btn.dataset.cat;
+    Array.prototype.forEach.call(this.children, function (c) {
+      c.classList.toggle("active", c === btn);
+    });
+    render();
+  });
+
+  // ---------- পোস্ট দেওয়ার ফর্ম ----------
+  var modal = document.getElementById("submitModal");
+  function openModal() { modal.classList.add("open"); }
+  function closeModal() { modal.classList.remove("open"); }
+  document.getElementById("openSubmit").addEventListener("click", openModal);
+  document.getElementById("closeSubmit").addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+
+  var catSel = document.getElementById("f-category");
+  function syncCategory() {
+    var mess = V.isMess(catSel.value);
+    document.getElementById("roomsLabel").textContent = mess ? "খালি সিট সংখ্যা *" : "রুম সংখ্যা *";
+    document.getElementById("foodCostWrap").classList.toggle("hidden", !mess);
+    document.getElementById("girlsAddressHint").style.fontWeight =
+      catSel.value === "mess_girls" ? "700" : "400";
+  }
+  catSel.addEventListener("change", syncCategory);
+  syncCategory();
+
+  document.getElementById("f-photo").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    var preview = document.getElementById("photoPreview");
+    if (!file) { state.photoData = ""; preview.classList.add("hidden"); return; }
+    NBM.compressPhoto(file).then(function (dataUrl) {
+      state.photoData = dataUrl;
+      preview.querySelector("img").src = dataUrl;
+      preview.classList.remove("hidden");
+    }).catch(function (err) {
+      state.photoData = "";
+      preview.classList.add("hidden");
+      showMsg("error", err.message);
+    });
+  });
+
+  function showMsg(type, text) {
+    document.getElementById("submitMsg").innerHTML =
+      '<div class="msg ' + type + '">' + esc(text) + "</div>";
+  }
+
+  document.getElementById("submitForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    // honeypot ভরা থাকলে বট — কিছু না পাঠিয়ে সফল দেখানো
+    if (document.getElementById("f-website").value) {
+      showMsg("success", "ধন্যবাদ! পোস্ট পাঠানো হয়েছে।");
+      return;
+    }
+    var facilities = {};
+    V.FACILITY_KEYS.forEach(function (k) {
+      facilities[k] = document.getElementById("fac-" + k).checked;
+    });
+    var result = V.validateListing({
+      title: document.getElementById("f-title").value,
+      category: catSel.value,
+      area: document.getElementById("f-area").value,
+      address: document.getElementById("f-address").value,
+      rent: document.getElementById("f-rent").value,
+      rooms: document.getElementById("f-rooms").value,
+      foodCost: document.getElementById("f-foodCost").value,
+      description: document.getElementById("f-description").value,
+      contactName: document.getElementById("f-contactName").value,
+      phone: document.getElementById("f-phone").value,
+      facilities: facilities,
+      photo: state.photoData
+    });
+    if (!result.ok) { showMsg("error", result.errors.join(" ")); return; }
+
+    var btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "পাঠানো হচ্ছে…";
+    store.submit(result.value).then(function () {
+      showMsg("success", "ধন্যবাদ! আপনার পোস্ট পাঠানো হয়েছে। অ্যাডমিন অনুমোদন দিলে সবার সামনে আসবে।");
+      document.getElementById("submitForm").reset();
+      state.photoData = "";
+      document.getElementById("photoPreview").classList.add("hidden");
+      syncCategory();
+      if (NBM.isDemo) loadListings();
+    }).catch(function () {
+      showMsg("error", "পোস্ট পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = "পোস্ট পাঠান";
+    });
+  });
+
+  loadSettings().then(loadListings).catch(loadListings);
+})();
+</script>
+</body>
+</html>
